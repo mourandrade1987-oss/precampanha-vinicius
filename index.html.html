@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Gestão — Prof. Vinícius Machado 2026</title>
+<style>
+:root {
+  --navy: #1A2744;
+  --navy-l: #D6DCE9;
+  --red: #C0392B;
+  --red-l: #FADBD8;
+  --amber: #E67E22;
+  --amber-l: #FDEBD0;
+  --green: #27AE60;
+  --green-l: #D5F5E3;
+  --teal: #0F6E56;
+  --teal-l: #E1F5EE;
+  --purple: #534AB7;
+  --purple-l: #EEEDFE;
+  --coral: #993C1D;
+  --coral-l: #FAECE7;
+  --gray: #2C3E50;
+  --gray-l: #F2F3F4;
+  --white: #FFFFFF;
+  --text: #1A1A2E;
+  --text-2: #666677;
+  --border: #DDE0E8;
+  --bg: #F0F2F7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* LOGIN */
+.login-wrap {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--navy);
+}
+.login-box {
+  background: white;
+  border-radius: 12px;
+  padding: 40px 36px;
+  width: 100%; max-width: 380px;
+  text-align: center;
+}
+.login-logo {
+  width: 56px; height: 56px;
+  background: var(--amber);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 22px; font-weight: 900; color: white;
+}
+.login-title { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.login-sub { font-size: 12px; color: var(--text-2); margin-bottom: 28px; }
+.login-box input {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px; letter-spacing: .1em;
+  text-align: center;
+  margin-bottom: 14px;
+  outline: none;
+}
+.login-box input:focus { border-color: var(--amber); }
+.login-btn {
+  width: 100%; padding: 12px;
+  background: var(--navy); color: white;
+  border: none; border-radius: 8px;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; letter-spacing: .04em;
+}
+.login-btn:hover { background: var(--amber); }
+.login-err { color: var(--red); font-size: 12px; margin-top: 10px; display: none; }
+
+/* TOPBAR */
+.topbar {
+  background: var(--navy); height: 54px;
+  padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.topbar-dot { width: 9px; height: 9px; background: var(--amber); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+.topbar-title { font-size: 13px; font-weight: 700; color: white; letter-spacing: .03em; }
+.topbar-sub { font-size: 11px; color: rgba(255,255,255,.45); }
+.topbar-right { font-size: 11px; color: rgba(255,255,255,.4); text-align: right; }
+#last-update { color: rgba(255,255,255,.7); font-weight: 600; }
+
+/* NAV */
+.nav {
+  background: white; border-bottom: 1px solid var(--border);
+  padding: 0 20px; display: flex; gap: 0;
+  overflow-x: auto; scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+  padding: 13px 16px; font-size: 12px; font-weight: 500;
+  color: var(--text-2); background: none; border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer; white-space: nowrap;
+  transition: color .15s, border-color .15s;
+}
+.nav-btn:hover { color: var(--navy); }
+.nav-btn.active { color: var(--navy); border-bottom-color: var(--amber); font-weight: 700; }
+
+/* MAIN */
+.main { max-width: 1140px; margin: 0 auto; padding: 24px 20px 60px; }
+.tab { display: none; }
+.tab.active { display: block; }
+
+/* META TOTAL */
+.meta-total {
+  background: var(--navy); border-radius: 10px;
+  padding: 20px 24px; margin-bottom: 22px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.meta-num { font-size: 38px; font-weight: 900; color: white; line-height: 1; }
+.meta-label { font-size: 11px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .08em; }
+.meta-tag {
+  background: var(--amber); color: white;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 99px;
+}
+.meta-conv { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 5px; }
+
+/* SECTION TITLE */
+.sec { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--text-2); margin: 24px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.sec:first-child { margin-top: 0; }
+
+/* CARDS GRID */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 14px; }
+.card { background: white; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+.card-hd { padding: 13px 16px 10px; display: flex; align-items: center; gap: 9px; }
+.card-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.card-name { font-size: 13px; font-weight: 700; }
+.card-bd { padding: 0 16px 14px; }
+.big-num { font-size: 30px; font-weight: 900; line-height: 1; margin-bottom: 1px; }
+.big-label { font-size: 10px; color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; }
+.ind-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); font-size: 12px; }
+.ind-label { color: var(--text-2); }
+.ind-val { font-weight: 700; }
+
+/* BADGE */
+.badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.b-urgente  { background: var(--red-l);    color: var(--red);    }
+.b-pendente { background: var(--gray-l);   color: var(--gray);   }
+.b-andamento{ background: var(--amber-l);  color: var(--amber);  }
+.b-concluido{ background: var(--green-l);  color: var(--green);  }
+.b-avaliar  { background: var(--navy-l);   color: var(--navy);   }
+.b-alto     { background: var(--red-l);    color: var(--red);    }
+.b-medio    { background: var(--amber-l);  color: var(--amber);  }
+.b-vat      { background: var(--teal-l);   color: var(--teal);   }
+.b-helder   { background: var(--amber-l);  color: var(--amber);  }
+.b-nucleo   { background: var(--purple-l); color: var(--purple); }
+
+/* TABLE */
+.tbl-wrap { background: white; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead th { background: var(--navy); color: white; padding: 9px 13px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:nth-child(even) td { background: var(--gray-l); }
+td { padding: 9px 13px; vertical-align: top; line-height: 1.45; }
+td.b { font-weight: 700; }
+td.c { text-align: center; }
+
+/* DETALHE COORD */
+.coord-hero { border-radius: 10px; padding: 18px 22px; margin-bottom: 20px; }
+.coord-hero-num { font-size: 32px; font-weight: 900; color: white; line-height: 1; }
+.coord-hero-label { font-size: 11px; color: rgba(255,255,255,.6); text-transform: uppercase; letter-spacing: .07em; }
+.coord-hero-logica { font-size: 12px; color: rgba(255,255,255,.75); margin-top: 6px; }
+
+/* FLUXO */
+.fluxo { display: flex; flex-direction: column; }
+.fl-step { display: flex; gap: 0; }
+.fl-num { width: 34px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+.fl-circle { width: 34px; height: 34px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+.fl-line { width: 2px; background: var(--border); flex: 1; margin: 0 auto; min-height: 16px; }
+.fl-body { flex: 1; padding: 0 0 24px 14px; }
+.fl-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 10px; margin-top: 6px; }
+.fl-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.fl-card { background: white; border-radius: 8px; border: 1px solid var(--border); padding: 11px 13px; flex: 1; min-width: 180px; border-left: 4px solid var(--teal); font-size: 12px; line-height: 1.5; }
+.fl-card.amber { border-left-color: var(--amber); }
+.fl-card.navy  { border-left-color: var(--navy); }
+.fl-card.red   { border-left-color: var(--red); }
+.fl-card b { display: block; font-weight: 700; margin-bottom: 3px; }
+.fl-card small { color: var(--text-2); font-size: 11px; }
+
+/* ORGANOGRAMA */
+.org { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.org-level { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; width: 100%; }
+.org-conn { width: 2px; height: 22px; background: var(--border); margin: 0 auto; }
+.org-node { background: white; border-radius: 8px; border: 1px solid var(--border); padding: 11px 14px; min-width: 150px; max-width: 190px; text-align: center; border-top: 4px solid var(--navy); }
+.org-node.teal   { border-top-color: var(--teal); }
+.org-node.amber  { border-top-color: var(--amber); }
+.org-node.purple { border-top-color: var(--purple); }
+.org-node.coral  { border-top-color: var(--coral); }
+.org-node.gray   { border-top-color: var(--gray); }
+.org-nt { font-size: 12px; font-weight: 700; color: var(--navy); }
+.org-node.teal .org-nt   { color: var(--teal); }
+.org-node.amber .org-nt  { color: var(--amber); }
+.org-node.purple .org-nt { color: var(--purple); }
+.org-node.coral .org-nt  { color: var(--coral); }
+.org-ns { font-size: 10px; color: var(--text-2); margin-top: 3px; line-height: 1.4; }
+.org-tag { display: inline-block; margin-top: 5px; background: var(--amber-l); color: var(--amber); font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 99px; }
+.org-lbl { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin: 10px 0 8px; text-align: center; width: 100%; }
+
+/* PREOCUPAÇÕES */
+.preoc-list { display: flex; flex-direction: column; gap: 9px; }
+.preoc-item { background: white; border-radius: 8px; border: 1px solid var(--border); padding: 13px 16px; display: flex; gap: 12px; }
+.preoc-bar { width: 5px; border-radius: 99px; flex-shrink: 0; align-self: stretch; min-height: 36px; }
+.preoc-bar.alto  { background: var(--red); }
+.preoc-bar.medio { background: var(--amber); }
+.preoc-body { flex: 1; }
+.preoc-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.preoc-desc  { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+.preoc-obs   { font-size: 11px; color: var(--red); margin-top: 4px; font-style: italic; }
+
+/* ATUALIZAR */
+.update-btn {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--amber); color: white;
+  border: none; border-radius: 99px;
+  padding: 12px 20px; font-size: 13px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 4px 16px rgba(230,126,34,.4);
+  z-index: 200;
+}
+.update-btn:hover { background: var(--navy); }
+
+/* MODAL */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(26,39,68,.6); z-index: 300;
+  align-items: center; justify-content: center;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: white; border-radius: 12px;
+  padding: 28px; width: 100%; max-width: 520px;
+  max-height: 85vh; overflow-y: auto;
+}
+.modal h2 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.modal p { font-size: 12px; color: var(--text-2); margin-bottom: 20px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 9px 11px;
+  border: 1.5px solid var(--border); border-radius: 7px;
+  font-size: 13px; outline: none;
+}
+.field input:focus, .field select:focus { border-color: var(--amber); }
+.modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-save { flex: 1; padding: 11px; background: var(--navy); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.modal-save:hover { background: var(--amber); }
+.modal-cancel { padding: 11px 18px; background: none; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; cursor: pointer; }
+
+@media(max-width:600px) {
+  .topbar { padding: 0 12px; }
+  .main { padding: 14px 10px 50px; }
+  .modal-row { grid-template-columns: 1fr; }
+  .meta-num { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ──────────────────────────────────────────────────────── -->
+<div class="login-wrap" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">V</div>
+    <div class="login-title">Painel de Gestão</div>
+    <div class="login-sub">Prof. Vinícius Machado — Deputado Federal 2026</div>
+    <input type="password" id="pwd-input" placeholder="senha de acesso" onkeydown="if(event.key==='Enter')checkPwd()">
+    <button class="login-btn" onclick="checkPwd()">Entrar</button>
+    <div class="login-err" id="pwd-err">Senha incorreta. Tente novamente.</div>
+  </div>
+</div>
+
+<!-- ── PAINEL ──────────────────────────────────────────────────────── -->
+<div id="painel" style="display:none">
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-dot"></div>
+    <div>
+      <div class="topbar-title">Painel de Gestão — Prof. Vinícius Machado 2026</div>
+      <div class="topbar-sub">Deputado Federal · Espírito Santo · PSOL</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div>Atualização semanal</div>
+    <div id="last-update">—</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('visao',this)">Visão Geral</button>
+  <button class="nav-btn" onclick="showTab('rede',this)">Eng. de Rede</button>
+  <button class="nav-btn" onclick="showTab('educacao',this)">Eng. da Educação</button>
+  <button class="nav-btn" onclick="showTab('territorios',this)">Eng. dos Territórios</button>
+  <button class="nav-btn" onclick="showTab('relacionamentos',this)">Eng. dos Relacionamentos</button>
+  <button class="nav-btn" onclick="showTab('fluxo',this)">Fluxo de Comunicação</button>
+  <button class="nav-btn" onclick="showTab('organograma',this)">Organograma</button>
+  <button class="nav-btn" onclick="showTab('preocupacoes',this)">Preocupações</button>
+</nav>
+
+<div class="main">
+
+<!-- VISÃO GERAL -->
+<div class="tab active" id="tab-visao">
+  <div class="meta-total">
+    <div>
+      <div class="meta-num">21.000</div>
+      <div class="meta-label">votos · meta total · Grande Vitória</div>
+    </div>
+    <div style="text-align:right">
+      <div class="meta-tag" id="fase-tag">Pré-campanha · jun/2026</div>
+      <div class="meta-conv">Rede: 2 seguidores = 1 voto &nbsp;·&nbsp; Apoiador: 5 votos &nbsp;·&nbsp; Liderança: 50 votos</div>
+    </div>
+  </div>
+
+  <div class="sec">Coordenações de Engajamento</div>
+  <div class="cards" id="cards-eng"></div>
+
+  <div class="sec">Coordenações de Suporte</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Coordenação</th><th>Natureza</th><th>Responsável</th><th>Status</th></tr></thead>
+      <tbody id="tbody-suporte"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TABS COORDENAÇÕES -->
+<div class="tab" id="tab-rede"><div id="det-rede"></div></div>
+<div class="tab" id="tab-educacao"><div id="det-educacao"></div></div>
+<div class="tab" id="tab-territorios"><div id="det-territorios"></div></div>
+<div class="tab" id="tab-relacionamentos"><div id="det-relacionamentos"></div></div>
+
+<!-- FLUXO -->
+<div class="tab" id="tab-fluxo">
+  <div class="sec">Produção · Distribuição · Amplificação</div>
+  <div class="fluxo">
+    <div class="fl-step">
+      <div class="fl-num"><div class="fl-circle" style="background:var(--teal)">1</div><div class="fl-line"></div></div>
+      <div class="fl-body">
+        <div class="fl-title">Produção de conteúdo</div>
+        <div class="fl-cards">
+          <div class="fl-card"><b>Vinícius</b>Reacts · Lives · Vídeos · VAT coordenador ES · Educação pública<small>Com apoio técnico da empresa de comunicação</small></div>
+          <div class="fl-card"><b>Empresa de comunicação</b>Cards · Vídeos editados · Material "Em 2022 votei Helder"<small>Diretrizes do Braço 1 — gestão contratual</small></div>
+          <div class="fl-card"><b>Apoiadores</b>Conteúdo próprio · Stories · Depoimentos<small>Autonomia relativa — seguem kit de comunicação</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="fl-step">
+      <div class="fl-num"><div class="fl-circle" style="background:var(--amber)">2</div><div class="fl-line"></div></div>
+      <div class="fl-body">
+        <div class="fl-title">Distribuição e impulsionamento</div>
+        <div class="fl-cards">
+          <div class="fl-card amber"><b>Braço 2 — Distribuição de Conteúdo</b>Recebe de todas as fontes · Publica nos perfis do candidato · Distribui para núcleos e coordenações<small>⚠ Verificar: empresa já publica nos perfis?</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="fl-step">
+      <div class="fl-num"><div class="fl-circle" style="background:var(--navy)">3</div><div class="fl-line"></div></div>
+      <div class="fl-body">
+        <div class="fl-title">Recepção e amplificação</div>
+        <div class="fl-cards">
+          <div class="fl-card navy"><b>100 Núcleos de apoiadores</b>Compartilham · Engajam · Adaptam para seu círculo<small>25 por coordenação · 3–8 pessoas cada</small></div>
+          <div class="fl-card navy"><b>Coordenações de engajamento</b>Usam materiais em encontros e ações presenciais</div>
+          <div class="fl-card navy"><b>Perfis do candidato</b>Instagram · TikTok · WhatsApp<small>Meta: 21.000 seguidores · TikTok: criar — urgente</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="fl-step">
+      <div class="fl-num"><div class="fl-circle" style="background:var(--red)">!</div></div>
+      <div class="fl-body">
+        <div class="fl-title">Pontos em aberto</div>
+        <div class="fl-cards">
+          <div class="fl-card red"><b>Contrato de comunicação</b>Verificar se inclui publicação direta nos perfis</div>
+          <div class="fl-card red"><b>Responsável Braço 2</b>Sem essa pessoa o fluxo de distribuição não funciona</div>
+          <div class="fl-card red"><b>Secretariado</b>A definir — suporte à Coord. Geral</div>
+          <div class="fl-card red"><b>Vinícius × Helder</b>Posicionamento em relação à campanha do Helder ao governo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORGANOGRAMA -->
+<div class="tab" id="tab-organograma">
+  <div class="sec">Estrutura da campanha</div>
+  <div class="org">
+    <div class="org-level">
+      <div class="org-node" style="border-top-color:var(--amber)">
+        <div class="org-nt" style="color:var(--amber)">Prof. Vinícius Machado</div>
+        <div class="org-ns">Candidato · decisões políticas e estratégicas</div>
+        <div class="org-tag">livre de operação</div>
+      </div>
+    </div>
+    <div class="org-conn"></div>
+    <div class="org-level">
+      <div class="org-node">
+        <div class="org-nt">Coordenação Geral</div>
+        <div class="org-ns">Camila · liderança, delegação e monitoramento</div>
+        <div class="org-ns" style="margin-top:3px">+ Coord. Política (acumulada)</div>
+        <div class="org-tag" style="background:var(--green-l);color:var(--green)">Contrato: Consultoria de Planejamento</div>
+      </div>
+    </div>
+    <div class="org-conn"></div>
+    <div class="org-level">
+      <div class="org-node gray">
+        <div class="org-nt" style="color:var(--gray)">Secretariado</div>
+        <div class="org-ns">A definir · suporte administrativo</div>
+      </div>
+    </div>
+    <div class="org-conn"></div>
+    <div class="org-lbl">Coordenações de Suporte</div>
+    <div class="org-level">
+      <div class="org-node gray">
+        <div class="org-nt" style="color:var(--gray)">Suporte de Comunicação</div>
+        <div class="org-ns">Braço 1: gestão contratual</div>
+        <div class="org-ns">Braço 2: distribuição de conteúdo</div>
+        <div class="org-tag" style="background:var(--red-l);color:var(--red)">Contrato: empresa de comunicação</div>
+      </div>
+      <div class="org-node gray">
+        <div class="org-nt" style="color:var(--gray)">Suporte Financeiro</div>
+        <div class="org-ns">A definir · controle financeiro</div>
+      </div>
+      <div class="org-node gray">
+        <div class="org-nt" style="color:var(--gray)">Suporte Jurídico</div>
+        <div class="org-ns">A definir · conformidade legal</div>
+      </div>
+    </div>
+    <div class="org-conn"></div>
+    <div class="org-lbl">Coordenações de Engajamento</div>
+    <div class="org-level">
+      <div class="org-node teal">
+        <div class="org-nt">Eng. de Rede</div>
+        <div class="org-ns">10.500 votos · 50%</div>
+        <div class="org-ns">Meta: 21.000 seguidores</div>
+        <div class="org-tag">25 núcleos</div>
+      </div>
+      <div class="org-node purple">
+        <div class="org-nt">Eng. da Educação</div>
+        <div class="org-ns">6.300 votos · 30%</div>
+        <div class="org-ns">115 apoiadores + 115 lideranças</div>
+        <div class="org-tag">25 núcleos</div>
+      </div>
+      <div class="org-node amber">
+        <div class="org-nt">Eng. dos Territórios</div>
+        <div class="org-ns">2.100 votos · 10%</div>
+        <div class="org-ns">38 apoiadores + 38 lideranças</div>
+        <div class="org-tag">25 núcleos</div>
+      </div>
+      <div class="org-node coral">
+        <div class="org-nt">Eng. dos Relacionamentos</div>
+        <div class="org-ns">2.100 votos · 10%</div>
+        <div class="org-ns">38 apoiadores + 38 lideranças</div>
+        <div class="org-tag">25 núcleos</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PREOCUPAÇÕES -->
+<div class="tab" id="tab-preocupacoes">
+  <div class="sec">Monitoramento contínuo — podem virar tarefas quando o nível exigir</div>
+  <div class="preoc-list" id="preoc-list"></div>
+</div>
+
+</div><!-- /main -->
+
+<!-- BOTÃO ATUALIZAR -->
+<button class="update-btn" onclick="openModal()">✎ Atualizar dados</button>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h2>Atualizar dados da semana</h2>
+    <p>Preencha com os números atuais do Google Sheets. Clique em salvar para atualizar o painel.</p>
+
+    <div class="field"><label>Data de referência</label><input type="text" id="f-data" placeholder="ex: 14/06/2026"></div>
+    <div class="field"><label>Fase da campanha</label>
+      <select id="f-fase">
+        <option>Pré-campanha · jun/2026</option>
+        <option>Ampliar · jul/2026</option>
+        <option>Consolidar · ago/2026</option>
+        <option>Intensificar · set/2026</option>
+        <option>Confirmar · out/2026</option>
+      </select>
+    </div>
+
+    <div class="sec" style="margin-top:16px">Engajamento de Rede</div>
+    <div class="modal-row">
+      <div class="field"><label>Seguidores totais</label><input type="number" id="f-seg" placeholder="0"></div>
+      <div class="field"><label>Núcleos ativos</label><input type="number" id="f-nuc-rede" placeholder="0"></div>
+    </div>
+    <div class="field"><label>Status</label>
+      <select id="f-st-rede"><option>Pendente</option><option>Em andamento</option><option>Concluído</option><option>Urgente</option></select>
+    </div>
+
+    <div class="sec" style="margin-top:16px">Engajamento da Educação</div>
+    <div class="modal-row">
+      <div class="field"><label>Apoiadores comuns</label><input type="number" id="f-apc-educ" placeholder="0"></div>
+      <div class="field"><label>Lideranças</label><input type="number" id="f-lid-educ" placeholder="0"></div>
+    </div>
+    <div class="modal-row">
+      <div class="field"><label>Núcleos ativos</label><input type="number" id="f-nuc-educ" placeholder="0"></div>
+      <div class="field"><label>Status</label>
+        <select id="f-st-educ"><option>Pendente</option><option>Em andamento</option><option>Concluído</option><option>Urgente</option></select>
+      </div>
+    </div>
+
+    <div class="sec" style="margin-top:16px">Engajamento dos Territórios</div>
+    <div class="modal-row">
+      <div class="field"><label>Apoiadores comuns</label><input type="number" id="f-apc-terr" placeholder="0"></div>
+      <div class="field"><label>Lideranças</label><input type="number" id="f-lid-terr" placeholder="0"></div>
+    </div>
+    <div class="modal-row">
+      <div class="field"><label>Núcleos ativos</label><input type="number" id="f-nuc-terr" placeholder="0"></div>
+      <div class="field"><label>Status</label>
+        <select id="f-st-terr"><option>Pendente</option><option>Em andamento</option><option>Concluído</option><option>Urgente</option></select>
+      </div>
+    </div>
+
+    <div class="sec" style="margin-top:16px">Engajamento dos Relacionamentos</div>
+    <div class="modal-row">
+      <div class="field"><label>Apoiadores comuns</label><input type="number" id="f-apc-rel" placeholder="0"></div>
+      <div class="field"><label>Lideranças</label><input type="number" id="f-lid-rel" placeholder="0"></div>
+    </div>
+    <div class="modal-row">
+      <div class="field"><label>Núcleos ativos</label><input type="number" id="f-nuc-rel" placeholder="0"></div>
+      <div class="field"><label>Status</label>
+        <select id="f-st-rel"><option>Pendente</option><option>Em andamento</option><option>Concluído</option><option>Urgente</option></select>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="modal-save" onclick="saveData()">Salvar e atualizar painel</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /painel -->
+
+<script>
+const SENHA = "vinicius50";
+
+function checkPwd() {
+  const v = document.getElementById('pwd-input').value;
+  if (v === SENHA) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('painel').style.display = 'block';
+    init();
+  } else {
+    document.getElementById('pwd-err').style.display = 'block';
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('pwd-input').focus();
+  }
+}
+
+const DADOS_DEFAULT = {
+  data: "11/06/2026",
+  fase: "Pré-campanha · jun/2026",
+  rede:    { seg: 0, nucleos: 0, status: "Pendente" },
+  educacao:{ apc: 0, lid: 0, nucleos: 0, status: "Pendente" },
+  terr:    { apc: 0, lid: 0, nucleos: 0, status: "Pendente" },
+  rel:     { apc: 0, lid: 0, nucleos: 0, status: "Pendente" },
+};
+
+let D = JSON.parse(JSON.stringify(DADOS_DEFAULT));
+
+function votos_rede(d)  { return Math.round(d.rede.seg / 2); }
+function votos_eng(apc, lid) { return apc * 5 + lid * 50; }
+function pct(v, meta)   { return Math.min(100, Math.round(v / meta * 100)); }
+
+function badge(status) {
+  const m = { "Pendente":"b-pendente","Em andamento":"b-andamento","Concluído":"b-concluido","Urgente":"b-urgente" };
+  return `<span class="badge ${m[status]||'b-avaliar'}">${status}</span>`;
+}
+
+function renderVisao() {
+  document.getElementById('fase-tag').textContent = D.fase;
+  document.getElementById('last-update').textContent = D.data;
+
+  const coords = [
+    {
+      nome: "Engajamento de Rede", cor: "teal", desafio: "10.500", pct_num: 50,
+      votos_est: votos_rede(D),
+      meta_votos: 10500,
+      inds: [
+        { l: "Seguidores (meta: 21.000)", v: D.rede.seg.toLocaleString('pt-BR'), sub: pct(D.rede.seg, 21000) + "% da meta" },
+        { l: "Núcleos ativos (meta: 25)", v: D.rede.nucleos, sub: pct(D.rede.nucleos, 25) + "% da meta" },
+      ],
+      status: D.rede.status,
+      vetores: ["VAT","Vacância Helder"],
+    },
+    {
+      nome: "Engajamento da Educação", cor: "purple", desafio: "6.300", pct_num: 30,
+      votos_est: votos_eng(D.educacao.apc, D.educacao.lid),
+      meta_votos: 6300,
+      inds: [
+        { l: "Apoiadores comuns (meta: 115)", v: D.educacao.apc, sub: pct(D.educacao.apc,115) + "% da meta" },
+        { l: "Lideranças (meta: 115)", v: D.educacao.lid, sub: pct(D.educacao.lid,115) + "% da meta" },
+        { l: "Núcleos ativos (meta: 25)", v: D.educacao.nucleos, sub: pct(D.educacao.nucleos,25) + "% da meta" },
+      ],
+      status: D.educacao.status,
+      vetores: ["VAT","Vacância Helder"],
+    },
+    {
+      nome: "Engajamento dos Territórios", cor: "amber", desafio: "2.100", pct_num: 10,
+      votos_est: votos_eng(D.terr.apc, D.terr.lid),
+      meta_votos: 2100,
+      inds: [
+        { l: "Apoiadores comuns (meta: 38)", v: D.terr.apc, sub: pct(D.terr.apc,38) + "% da meta" },
+        { l: "Lideranças (meta: 38)", v: D.terr.lid, sub: pct(D.terr.lid,38) + "% da meta" },
+        { l: "Núcleos ativos (meta: 25)", v: D.terr.nucleos, sub: pct(D.terr.nucleos,25) + "% da meta" },
+      ],
+      status: D.terr.status,
+      vetores: ["Vacância Helder"],
+    },
+    {
+      nome: "Engajamento dos Relacionamentos", cor: "coral", desafio: "2.100", pct_num: 10,
+      votos_est: votos_eng(D.rel.apc, D.rel.lid),
+      meta_votos: 2100,
+      inds: [
+        { l: "Apoiadores comuns (meta: 38)", v: D.rel.apc, sub: pct(D.rel.apc,38) + "% da meta" },
+        { l: "Lideranças (meta: 38)", v: D.rel.lid, sub: pct(D.rel.lid,38) + "% da meta" },
+        { l: "Núcleos ativos (meta: 25)", v: D.rel.nucleos, sub: pct(D.rel.nucleos,25) + "% da meta" },
+      ],
+      status: D.rel.status,
+      vetores: [],
+    },
+  ];
+
+  const vColors = { "VAT":"b-vat", "Vacância Helder":"b-helder" };
+
+  document.getElementById('cards-eng').innerHTML = coords.map(e => `
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-dot" style="background:var(--${e.cor})"></div>
+        <div class="card-name" style="color:var(--${e.cor})">${e.nome}</div>
+      </div>
+      <div class="card-bd">
+        <div class="big-num" style="color:var(--${e.cor})">${e.desafio}</div>
+        <div class="big-label">votos · ${e.pct_num}% da meta total</div>
+        ${e.vetores.length ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px">${e.vetores.map(v=>`<span class="badge ${vColors[v]||'b-avaliar'}">${v}</span>`).join('')}</div>` : ''}
+        ${e.inds.map(i => `
+          <div class="ind-row">
+            <span class="ind-label">${i.l}</span>
+            <span class="ind-val">${i.v} <span style="font-weight:400;font-size:10px;color:var(--text-2)">${i.sub}</span></span>
+          </div>
+        `).join('')}
+        <div class="ind-row">
+          <span class="ind-label">Votos estimados</span>
+          <span class="ind-val" style="color:var(--${e.cor})">${e.votos_est.toLocaleString('pt-BR')} <span style="font-weight:400;font-size:10px;color:var(--text-2)">${pct(e.votos_est,e.meta_votos)}% da meta</span></span>
+        </div>
+        <div class="ind-row">
+          <span class="ind-label">Status</span>
+          ${badge(e.status)}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('tbody-suporte').innerHTML = [
+    ["Coordenação Geral","Liderança e monitoramento","Camila","Em andamento"],
+    ["Suporte de Comunicação","Gestão contratual + distribuição de conteúdo","A definir","A avaliar"],
+    ["Suporte Financeiro","Controle financeiro e conformidade eleitoral","A definir","A avaliar"],
+    ["Suporte Jurídico","Registro, conformidade legal e ataques","A definir","A avaliar"],
+  ].map((r,i) => `<tr><td class="b">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="c">${badge(r[3])}</td></tr>`).join('');
+}
+
+const DETALHES = {
+  rede: {
+    cor:"var(--teal)",bg:"#0F6E56",
+    nome:"Coordenação de Engajamento de Rede",
+    desafio:"10.500 votos (50%)",
+    logica:"2 seguidores = 1 voto estimado · Meta: 21.000 seguidores",
+    comps:[
+      ["Publicar conteúdo posicionando Vinícius como coordenador VAT-ES (mín. 3×/semana)","VAT"],
+      ["Fazer reacts sistemáticos sobre fim da escala 6×1","VAT"],
+      ["Criar material: 'Em 2022 votei Helder. Em 2026 voto Prof. Vinícius'","Vacância Helder"],
+      ["Produzir conteúdo conversando com o eleitor do Helder nos bairros mapeados","Vacância Helder"],
+      ["Compartilhar conteúdo do candidato com frequência definida","Engajamento"],
+      ["Fazer reacts a temas políticos atuais","Engajamento"],
+      ["Criar e manter perfil ativo no TikTok da campanha","Engajamento"],
+      ["Recrutar novos seguidores fora do círculo já convertido","Engajamento"],
+      ["Estimular formação de núcleos de 3–8 pessoas para amplificação","Núcleos"],
+      ["Meta: 25 núcleos ativos","Núcleos"],
+    ]
+  },
+  educacao: {
+    cor:"var(--purple)",bg:"#534AB7",
+    nome:"Coordenação de Engajamento da Educação",
+    desafio:"6.300 votos (30%)",
+    logica:"115 apoiadores ×5 + 115 lideranças ×50 = 6.325 votos estimados",
+    comps:[
+      ["Apresentar pauta VAT / fim da escala 6×1 em assembleias de categoria","VAT"],
+      ["Articular lideranças sindicais para assumirem VAT como pauta","VAT"],
+      ["Mapear organizações: sindicatos, associações, entidades","Mapeamento"],
+      ["Levantar calendário de assembleias e eventos de categoria (jun–out/26)","Mapeamento"],
+      ["Identificar lideranças com capacidade real de mobilização","Mapeamento"],
+      ["Apresentar a candidatura em encontros com material preparado","Ativação"],
+      ["Fazer follow-up com lideranças após primeiro contato","Ativação"],
+      ["Mapear vácuo de lideranças ligadas ao Helder na educação","Vacância Helder"],
+      ["Estimular formação de núcleos de 3–8 pessoas nas categorias","Núcleos"],
+      ["Meta: 25 núcleos ativos","Núcleos"],
+    ]
+  },
+  territorios: {
+    cor:"var(--amber)",bg:"#E67E22",
+    nome:"Coordenação de Engajamento dos Territórios",
+    desafio:"2.100 votos (10%)",
+    logica:"38 apoiadores ×5 + 38 lideranças ×50 = 2.090 votos estimados",
+    comps:[
+      ["Mapear bairros com maior concentração de votos do Helder em 2022","Vacância Helder"],
+      ["Identificar apoiadores e lideranças nos bairros mapeados","Vacância Helder"],
+      ["Organizar ação com material 'Em 2022 votei Helder. Em 2026 voto Prof. Vinícius'","Vacância Helder"],
+      ["Confirmar 1 liderança local por território prioritário","Estruturação"],
+      ["Organizar ao menos 2 ações presenciais por mês por território","Presença"],
+      ["Iniciar ação 'Fala que eu te escuto' — praças e pontos de comércio","Presença"],
+      ["Fazer follow-up com contatos coletados em até 72h","Conversão"],
+      ["Estimular formação de núcleos de 3–8 pessoas por território","Núcleos"],
+      ["Meta: 25 núcleos ativos nos territórios prioritários","Núcleos"],
+    ]
+  },
+  relacionamentos: {
+    cor:"var(--coral)",bg:"#993C1D",
+    nome:"Coordenação de Engajamento dos Relacionamentos",
+    desafio:"2.100 votos (10%)",
+    logica:"38 apoiadores ×5 + 38 lideranças ×50 = 2.090 votos estimados",
+    comps:[
+      ["Recrutar e cadastrar 100 novos apoiadores por mês (jan–jun/26)","Cadastro"],
+      ["Garantir contato e orientação para cada apoiador em até 48h","Ativação"],
+      ["Cada apoiador define 1 atividade concreta na reunião semanal","Missão"],
+      ["Apoiadores inativos: reativar ou reclassificar — sem lista morta","Gestão"],
+      ["Mapear apoiadores com conexão com a base eleitoral do Helder","Vacância Helder"],
+      ["Construir material de treinamento: como falar da candidatura em 30s","Formação"],
+      ["Garantir que todo apoiador preencheu o formulário","Cadastro"],
+      ["Estimular formação de núcleos de 3–8 pessoas","Núcleos"],
+      ["Meta: 25 núcleos ativos","Núcleos"],
+    ]
+  }
+};
+
+const VCOLORS = {"VAT":"b-vat","Vacância Helder":"b-helder","Núcleos":"b-nucleo"};
+
+function renderDetalhe(key) {
+  const d = DETALHES[key];
+  const el = document.getElementById('det-' + key);
+  if (!el || el.dataset.rendered) return;
+  el.dataset.rendered = "1";
+  el.innerHTML = `
+    <div class="coord-hero" style="background:${d.bg}">
+      <div class="coord-hero-num">${d.desafio}</div>
+      <div class="coord-hero-label">${d.nome}</div>
+      <div class="coord-hero-logica">${d.logica}</div>
+    </div>
+    <div class="sec">Checklist de compromissos possíveis</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Compromisso possível</th><th style="width:130px">Vetor</th></tr></thead>
+        <tbody>
+          ${d.comps.map((c,i)=>`<tr><td>${c[0]}</td><td class="c"><span class="badge ${VCOLORS[c[1]]||'b-avaliar'}">${c[1]}</span></td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="sec" style="margin-top:22px">Meta do mês — definida na reunião de Plan</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Meta SMART</th><th>Prazo</th><th>Métrica de sucesso</th><th>Status</th></tr></thead>
+    <tbody><tr><td colspan="4" style="color:var(--text-2);font-style:italic">Atualizar via Google Sheets — Felipe traz os dados na sexta/sábado</td></tr></tbody></table></div>
+    <div class="sec" style="margin-top:22px">Atividades semanais — definidas na reunião da coordenação</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Atividade</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr></thead>
+    <tbody><tr><td colspan="4" style="color:var(--text-2);font-style:italic">Atualizar via Google Sheets — Felipe traz os dados na sexta/sábado</td></tr></tbody></table></div>
+  `;
+}
+
+const PREOC = [
+  {nivel:"alto",titulo:"Posicionamento Vinícius × campanha do Helder",desc:"Se Vinícius estiver dentro do arco da campanha do Helder ao governo, a conexão com o eleitor do Helder fica natural e legítima. Se não, o material de transição precisa de cuidado redobrado.",obs:"Decisão estratégica ainda em aberto — resolver com urgência"},
+  {nivel:"alto",titulo:"Posicionamento reativo — governo Lula",desc:"Apoiadores falam sem diretriz clara sobre como responder a perguntas sobre o governo Lula. Risco de mensagens contraditórias.",obs:"Lacuna estratégica identificada. Sem resolução até o momento."},
+  {nivel:"alto",titulo:"Vácuo eleitoral Helder — velocidade de ocupação",desc:"Os 120.337 votos do Helder (78 mil na Grande Vitória) começarão a ser disputados por outros candidatos assim que a candidatura ao governo for confirmada.",obs:"Ação prioritária: mapeamento de bairros e lideranças — Eng. Territórios"},
+  {nivel:"alto",titulo:"Alcance orgânico — Instagram",desc:"Algoritmo limita alcance de conteúdo político. Sem diretriz alternativa definida. TikTok ainda não está ativo.",obs:"Diretriz de contorno a definir — Suporte de Comunicação"},
+  {nivel:"alto",titulo:"Linguagem de massificação",desc:"Campanha não tem repertório de bandeiras simples e frases curtas para circular entre apoiadores.",obs:"Sessão de brainstorming a agendar"},
+  {nivel:"alto",titulo:"Funnel offline de apoiadores",desc:"Pessoas que conhecem Vinícius por contato pessoal, sindical ou territorial mas não estão no fluxo digital.",obs:""},
+  {nivel:"medio",titulo:"Comunicação do candidato — assertividade",desc:"Vinícius tende a justificar posições onde a assertividade seria mais eficaz.",obs:"Trabalho contínuo"},
+  {nivel:"medio",titulo:"Segurança digital",desc:"Sem protocolo definido para redes sociais e para o candidato pessoalmente.",obs:""},
+  {nivel:"medio",titulo:"Arco de apoio — organizações de esquerda",desc:"Não está mapeado o estado das relações com PCN, PCBR e tendências internas do PSOL.",obs:""},
+  {nivel:"medio",titulo:"Engajamento com pauta cotidiana",desc:"Reacts e conteúdos sobre situações imediatas têm maior alcance do que pautas programáticas. Sem cadência definida.",obs:""},
+];
+
+function renderPreoc() {
+  document.getElementById('preoc-list').innerHTML = PREOC.map(p => `
+    <div class="preoc-item">
+      <div class="preoc-bar ${p.nivel}"></div>
+      <div class="preoc-body">
+        <div class="preoc-title">${p.titulo} <span class="badge ${p.nivel==='alto'?'b-alto':'b-medio'}" style="font-size:9px;margin-left:6px">${p.nivel==='alto'?'Alto':'Médio'}</span></div>
+        <div class="preoc-desc">${p.desc}</div>
+        ${p.obs ? `<div class="preoc-obs">↳ ${p.obs}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (['rede','educacao','territorios','relacionamentos'].includes(name)) renderDetalhe(name);
+}
+
+function openModal() {
+  document.getElementById('f-data').value = D.data;
+  document.getElementById('f-fase').value = D.fase;
+  document.getElementById('f-seg').value = D.rede.seg || '';
+  document.getElementById('f-nuc-rede').value = D.rede.nucleos || '';
+  document.getElementById('f-st-rede').value = D.rede.status;
+  document.getElementById('f-apc-educ').value = D.educacao.apc || '';
+  document.getElementById('f-lid-educ').value = D.educacao.lid || '';
+  document.getElementById('f-nuc-educ').value = D.educacao.nucleos || '';
+  document.getElementById('f-st-educ').value = D.educacao.status;
+  document.getElementById('f-apc-terr').value = D.terr.apc || '';
+  document.getElementById('f-lid-terr').value = D.terr.lid || '';
+  document.getElementById('f-nuc-terr').value = D.terr.nucleos || '';
+  document.getElementById('f-st-terr').value = D.terr.status;
+  document.getElementById('f-apc-rel').value = D.rel.apc || '';
+  document.getElementById('f-lid-rel').value = D.rel.lid || '';
+  document.getElementById('f-nuc-rel').value = D.rel.nucleos || '';
+  document.getElementById('f-st-rel').value = D.rel.status;
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+}
+
+function saveData() {
+  D = {
+    data: document.getElementById('f-data').value || D.data,
+    fase: document.getElementById('f-fase').value,
+    rede: {
+      seg: parseInt(document.getElementById('f-seg').value)||0,
+      nucleos: parseInt(document.getElementById('f-nuc-rede').value)||0,
+      status: document.getElementById('f-st-rede').value,
+    },
+    educacao: {
+      apc: parseInt(document.getElementById('f-apc-educ').value)||0,
+      lid: parseInt(document.getElementById('f-lid-educ').value)||0,
+      nucleos: parseInt(document.getElementById('f-nuc-educ').value)||0,
+      status: document.getElementById('f-st-educ').value,
+    },
+    terr: {
+      apc: parseInt(document.getElementById('f-apc-terr').value)||0,
+      lid: parseInt(document.getElementById('f-lid-terr').value)||0,
+      nucleos: parseInt(document.getElementById('f-nuc-terr').value)||0,
+      status: document.getElementById('f-st-terr').value,
+    },
+    rel: {
+      apc: parseInt(document.getElementById('f-apc-rel').value)||0,
+      lid: parseInt(document.getElementById('f-lid-rel').value)||0,
+      nucleos: parseInt(document.getElementById('f-nuc-rel').value)||0,
+      status: document.getElementById('f-st-rel').value,
+    },
+  };
+  renderVisao();
+  closeModal();
+}
+
+function init() {
+  renderVisao();
+  renderPreoc();
+}
+</script>
+</body>
+</html>
